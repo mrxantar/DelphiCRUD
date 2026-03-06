@@ -1,0 +1,69 @@
+object FormEditTaxi: TFormEditTaxi
+  Left = 0
+  Top = 0
+  Caption = 'FormEditTaxi'
+  ClientHeight = 441
+  ClientWidth = 624
+  Color = clBtnFace
+  Font.Charset = DEFAULT_CHARSET
+  Font.Color = clWindowText
+  Font.Height = -12
+  Font.Name = 'Segoe UI'
+  Font.Style = []
+  TextHeight = 15
+  object lcmbCar: TDBLookupComboBox
+    Left = 152
+    Top = 0
+    Width = 145
+    Height = 23
+    KeyField = 'ID'
+    ListField = 'Number'
+    ListSource = DataModule2.dsCars
+    TabOrder = 0
+  end
+  object lcmbDriver: TDBLookupComboBox
+    Left = 152
+    Top = 29
+    Width = 145
+    Height = 23
+    KeyField = 'ID'
+    ListField = 'FullName'
+    ListSource = DataModule2.dsDrivers
+    TabOrder = 1
+  end
+  object chkIsActive: TCheckBox
+    Left = 184
+    Top = 144
+    Width = 97
+    Height = 17
+    Caption = 'chkIsActive'
+    TabOrder = 2
+  end
+  object dtpStartDate: TDateTimePicker
+    Left = 184
+    Top = 192
+    Width = 186
+    Height = 23
+    Date = 46085.000000000000000000
+    Time = 0.567858923612220700
+    TabOrder = 3
+  end
+  object btnOk: TButton
+    Left = 0
+    Top = 136
+    Width = 75
+    Height = 25
+    Caption = #1054#1050
+    ModalResult = 1
+    TabOrder = 4
+  end
+  object btnCancel: TButton
+    Left = 96
+    Top = 136
+    Width = 75
+    Height = 25
+    Caption = #1054#1090#1084#1077#1085#1072
+    ModalResult = 2
+    TabOrder = 5
+  end
+end

@@ -1,0 +1,141 @@
+unit Unit2;
+
+interface
+
+uses
+  System.SysUtils, System.Classes, FireDAC.Stan.Intf, FireDAC.Stan.Option,
+  FireDAC.Stan.Error, FireDAC.UI.Intf, FireDAC.Phys.Intf, FireDAC.Stan.Def,
+  FireDAC.Stan.Pool, FireDAC.Stan.Async, FireDAC.Phys, FireDAC.Phys.SQLite,
+  FireDAC.Phys.SQLiteDef, FireDAC.Stan.ExprFuncs, FireDAC.VCLUI.Wait,
+  FireDAC.Stan.Param, FireDAC.DatS, FireDAC.DApt.Intf, FireDAC.DApt,
+  Data.DB, FireDAC.Comp.DataSet, FireDAC.Comp.Client,
+  FireDAC.Phys.SQLiteWrapper.Stat;
+
+type
+  TDataModule2 = class(TDataModule)
+    FDPhysSQLiteDriverLink1: TFDPhysSQLiteDriverLink;
+    FDConnection1: TFDConnection;
+    FDQueryCars: TFDQuery;
+    FDQueryDrivers: TFDQuery;
+    FDQueryCrews: TFDQuery;
+    dsCars: TDataSource;
+    dsDrivers: TDataSource;
+    dsCrews: TDataSource;
+  private
+  public
+    procedure InitializeDatabase;
+    procedure LoadData;
+  end;
+
+var
+  DataModule2: TDataModule2;
+
+implementation
+
+{$R *.dfm}
+
+uses
+  System.IOUtils;
+
+// ============================================================
+// МЕТОД 1: Создание БД при первом запуске
+// ============================================================
+procedure TDataModule2.InitializeDatabase;
+var
+  DBPath: string;
+begin
+  DBPath := ExtractFilePath(ParamStr(0)) + 'Crews.db';
+
+  FDConnection1.DriverID := 'SQLite';
+  FDConnection1.DatabaseName := DBPath;
+  FDConnection1.LoginPrompt := False;
+
+  if not FileExists(DBPath) then
+  begin
+    FDConnection1.Connected := True;
+
+    // Таблица Cars
+    FDConnection1.ExecSQL(
+      'CREATE TABLE Cars (' +
+      'ID INTEGER PRIMARY KEY AUTOINCREMENT, ' +
+      'Model VARCHAR(50), ' +
+      'Number VARCHAR(20), ' +
+      'Color VARCHAR(30), ' +
+      'Year INTEGER)'
+    );
+
+    // Таблица Drivers
+    FDConnection1.ExecSQL(
+      'CREATE TABLE Drivers (' +
+      'ID INTEGER PRIMARY KEY AUTOINCREMENT, ' +
+      'FullName VARCHAR(100), ' +
+      'LicenseNumber VARCHAR(20), ' +
+      'Phone VARCHAR(20), ' +
+      'Experience INTEGER)'
+    );
+
+    // Таблица Crews
+    FDConnection1.ExecSQL(
+      'CREATE TABLE Crews (' +
+      'ID INTEGER PRIMARY KEY AUTOINCREMENT, ' +
+      'CarID INTEGER, ' +
+      'DriverID INTEGER, ' +
+      'IsActive BOOLEAN DEFAULT 1, ' +
+      'StartDate DATE)'
+    );
+
+    // Тестовые данные - Cars
+    FDConnection1.ExecSQL(
+      'INSERT INTO Cars (Model, Number, Color, Year) VALUES ' +
+      '(''Toyota Camry'', ''A001AA 777'', ''Beliy'', 2020), ' +
+      '(''Ford Focus'', ''B002BB 777'', ''Cherniy'', 2019), ' +
+      '(''Hyundai Solaris'', ''C003CC 777'', ''Serebristiy'', 2021)'
+    );
+
+    // Тестовые данные - Drivers
+    FDConnection1.ExecSQL(
+      'INSERT INTO Drivers (FullName, LicenseNumber, Phone, Experience) VALUES ' +
+      '(''Ivanov Ivan'', ''7700123456'', ''+7-900-111-22-33'', 5), ' +
+      '(''Petrov Petr'', ''7700654321'', ''+7-900-444-55-66'', 8), ' +
+      '(''Sidorov Sidor'', ''7700987654'', ''+7-900-777-88-99'', 3)'
+    );
+
+    // Тестовые данные - Crews
+    FDConnection1.ExecSQL(
+      'INSERT INTO Crews (CarID, DriverID, IsActive, StartDate) VALUES ' +
+      '(1, 1, 1, date(''now'')), ' +
+      '(2, 2, 1, date(''now'')), ' +
+      '(3, 3, 1, date(''now''))'
+    );
+
+    FDConnection1.Commit;
+  end;
+
+  if not FDConnection1.Connected then
+    FDConnection1.Connected := True;
+end;
+
+// ============================================================
+// МЕТОД 2: Загрузка данных в Query для гридов
+// ============================================================
+procedure TDataModule2.LoadData;
+begin
+  FDQueryCars.Close;
+  FDQueryCars.SQL.Text := 'SELECT * FROM Cars';
+  FDQueryCars.Open;
+
+  FDQueryDrivers.Close;
+  FDQueryDrivers.SQL.Text := 'SELECT * FROM Drivers';
+  FDQueryDrivers.Open;
+
+  FDQueryCrews.Close;
+  FDQueryCrews.SQL.Text :=
+    'SELECT c.ID, c.IsActive, c.StartDate, ' +
+    'm.Model as CarModel, d.FullName as DriverName ' +
+    'FROM Crews c ' +
+    'LEFT JOIN Cars m ON c.CarID = m.ID ' +
+    'LEFT JOIN Drivers d ON c.DriverID = d.ID';
+  FDQueryCrews.Open;
+end;
+
+end.

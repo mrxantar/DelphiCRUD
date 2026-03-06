@@ -1,0 +1,309 @@
+﻿unit uMainForm;
+
+interface
+
+uses
+  Winapi.Windows, Winapi.Messages, System.SysUtils, System.Variants, System.Classes, Vcl.Graphics,
+  Vcl.Controls, Vcl.Forms, Vcl.Dialogs, Data.DB, Vcl.StdCtrls, Vcl.Grids,
+  Vcl.DBGrids, Vcl.ComCtrls, uDataModule, uEditCar, Math, uEditDriver, uEditTaxi;
+
+type
+  TForm1 = class(TForm)
+    PageControl1: TPageControl;
+    tabCars: TTabSheet;
+    tabDrivers: TTabSheet;
+    tabTaxis: TTabSheet;
+    DBGridCars: TDBGrid;
+    DBGridDrivers: TDBGrid;
+    DBGridTaxis: TDBGrid;
+    btnCreate: TButton;
+    btnRedact: TButton;
+    btnUpdate: TButton;
+    btnDelete: TButton;
+    procedure FormCreate(Sender: TObject);
+    procedure btnCreateClick(Sender: TObject);
+    procedure btnRedactClick(Sender: TObject);
+    procedure btnUpdateClick(Sender: TObject);
+    procedure btnDeleteClick(Sender: TObject);
+    procedure FormShow(Sender: TObject);
+  private
+    { Private declarations }
+  public
+    { Public declarations }
+  end;
+
+var
+  Form1: TForm1;
+
+implementation
+
+{$R *.dfm}
+
+procedure TForm1.btnCreateClick(Sender: TObject);
+var
+  PageIndex: Integer;
+begin
+  PageIndex := PageControl1.ActivePageIndex;
+
+  case PageIndex of
+    0: // Машины
+      begin
+        FormEditCar := TFormEditCar.Create(Self);
+        try
+          FormEditCar.InitForAdd(DataModule2.FDQueryCars);
+          if FormEditCar.ShowModal = mrOk then
+          begin
+            DataModule2.FDQueryCars.Append;
+            DataModule2.FDQueryCars.FieldByName('Model').AsString := FormEditCar.edtModel.Text;
+            DataModule2.FDQueryCars.FieldByName('Number').AsString := FormEditCar.edtNumber.Text;
+            DataModule2.FDQueryCars.FieldByName('Color').AsString := FormEditCar.edtColor.Text;
+            DataModule2.FDQueryCars.FieldByName('Year').AsInteger := StrToIntDef(FormEditCar.edtYear.Text, 0);
+            DataModule2.FDQueryCars.Post;
+          end;
+        finally
+          FormEditCar.Free;
+        end;
+      end;
+
+    1: // Водители (будет позже)
+      begin
+        FormEditDriver := TFormEditDriver.Create(Self);
+        try
+          FormEditDriver.InitForAdd(DataModule2.FDQueryDrivers);
+          if FormEditDriver.ShowModal = mrOk then
+          begin
+            DataModule2.FDQueryDrivers.Append;
+            try
+              DataModule2.FDQueryDrivers.FieldByName('FullName').AsString := FormEditDriver.edtFullName.Text;
+              DataModule2.FDQueryDrivers.FieldByName('LicenseNumber').AsString := FormEditDriver.edtLicenseNumber.Text;
+              DataModule2.FDQueryDrivers.FieldByName('Phone').AsString := FormEditDriver.edtPhone.Text;
+              DataModule2.FDQueryDrivers.FieldByName('Experience').AsInteger := StrToIntDef(FormEditDriver.edtExperience.Text, 0);
+              DataModule2.FDQueryDrivers.Post;
+              DataModule2.FDQueryDrivers.Refresh;
+            except
+              DataModule2.FDQueryDrivers.Cancel;
+              ShowMessage('Ошибка сохранения данных');
+            end;
+          end;
+        finally
+          FormEditDriver.Free;
+        end;
+      end;
+
+    2: // Экипажи
+      begin
+        FormEditTaxi := TFormEditTaxi.Create(Self);
+        try
+          FormEditTaxi.InitForAdd(DataModule2.FDQueryTaxis);
+          if FormEditTaxi.ShowModal = mrOk then
+          begin
+            // ← ПРОВЕРКА: Убедитесь что значения не Null
+            if VarIsNull(FormEditTaxi.lcmbCar.KeyValue) or
+               VarIsNull(FormEditTaxi.lcmbDriver.KeyValue) then
+            begin
+              ShowMessage('Выберите машину и водителя!');
+              Exit;
+            end;
+
+            DataModule2.FDQueryTaxis.Append;
+            try
+              // ← Теперь безопасно записываем
+              DataModule2.FDQueryTaxis.FieldByName('CarID').AsInteger :=
+                FormEditTaxi.lcmbCar.KeyValue;
+              DataModule2.FDQueryTaxis.FieldByName('DriverID').AsInteger :=
+                FormEditTaxi.lcmbDriver.KeyValue;
+              DataModule2.FDQueryTaxis.FieldByName('IsActive').AsBoolean :=
+                FormEditTaxi.chkIsActive.Checked;
+              DataModule2.FDQueryTaxis.FieldByName('StartDate').AsDateTime :=
+                FormEditTaxi.dtpStartDate.Date;
+              DataModule2.FDQueryTaxis.Post;
+              DataModule2.FDQueryTaxis.Refresh;
+            except
+              DataModule2.FDQueryTaxis.Cancel;
+              ShowMessage('Ошибка сохранения данных');
+            end;
+          end;
+        finally
+          FormEditTaxi.Free;
+        end;
+      end;
+  end;
+end;
+
+procedure TForm1.btnDeleteClick(Sender: TObject);
+var
+  PageIndex: Integer;
+begin
+  PageIndex := PageControl1.ActivePageIndex;
+
+  case PageIndex of
+    0: // Машины
+      begin
+        if DataModule2.dsCars.State = dsBrowse then
+        begin
+          if MessageDlg('Удалить запись?', mtConfirmation, [mbYes, mbNo], 0) = mrYes then
+          begin
+            DataModule2.FDQueryCars.Delete;
+          end;
+        end;
+      end;
+
+    1: // Водители ← Добавили этот блок
+      begin
+        if DataModule2.dsDrivers.State = dsBrowse then
+        begin
+          if MessageDlg('Удалить запись?', mtConfirmation, [mbYes, mbNo], 0) = mrYes then
+          begin
+            DataModule2.FDQueryDrivers.Delete;
+          end;
+        end;
+      end;
+
+    2: // Экипажи
+      begin
+        if DataModule2.dsTaxis.State = dsBrowse then
+        begin
+          if MessageDlg('Удалить запись?', mtConfirmation, [mbYes, mbNo], 0) = mrYes then
+            DataModule2.FDQueryTaxis.Delete;
+        end;
+      end;
+  end;
+end;
+
+procedure TForm1.btnRedactClick(Sender: TObject);
+var
+  PageIndex: Integer;
+  ID: Integer;
+begin
+  PageIndex := PageControl1.ActivePageIndex;
+
+  case PageIndex of
+    0: // Машины
+      begin
+        if DataModule2.dsCars.State = dsBrowse then
+        begin
+          ID := DataModule2.FDQueryCars.FieldByName('ID').AsInteger;
+          FormEditCar := TFormEditCar.Create(Self);
+          try
+            FormEditCar.InitForEdit(DataModule2.FDQueryCars, ID);
+            if FormEditCar.ShowModal = mrOk then
+            begin
+              DataModule2.FDQueryCars.Edit;
+              DataModule2.FDQueryCars.FieldByName('Model').AsString := FormEditCar.edtModel.Text;
+              DataModule2.FDQueryCars.FieldByName('Number').AsString := FormEditCar.edtNumber.Text;
+              DataModule2.FDQueryCars.FieldByName('Color').AsString := FormEditCar.edtColor.Text;
+              DataModule2.FDQueryCars.FieldByName('Year').AsInteger := StrToIntDef(FormEditCar.edtYear.Text, 0);
+              DataModule2.FDQueryCars.Post;
+            end;
+          finally
+            FormEditCar.Free;
+          end;
+        end;
+      end;
+
+    1: // Водители ← Добавили этот блок
+      begin
+        if DataModule2.dsDrivers.State = dsBrowse then
+        begin
+          ID := DataModule2.FDQueryDrivers.FieldByName('ID').AsInteger;
+          FormEditDriver := TFormEditDriver.Create(Self);
+          try
+            FormEditDriver.InitForEdit(DataModule2.FDQueryDrivers, ID);
+            if FormEditDriver.ShowModal = mrOk then
+            begin
+              DataModule2.FDQueryDrivers.Edit;
+              DataModule2.FDQueryDrivers.FieldByName('FullName').AsString := FormEditDriver.edtFullName.Text;
+              DataModule2.FDQueryDrivers.FieldByName('LicenseNumber').AsString := FormEditDriver.edtLicenseNumber.Text;
+              DataModule2.FDQueryDrivers.FieldByName('Phone').AsString := FormEditDriver.edtPhone.Text;
+              DataModule2.FDQueryDrivers.FieldByName('Experience').AsInteger := StrToIntDef(FormEditDriver.edtExperience.Text, 0);
+              DataModule2.FDQueryDrivers.Post;
+              DataModule2.FDQueryDrivers.Refresh;
+            end;
+          finally
+            FormEditDriver.Free;
+          end;
+        end;
+      end;
+
+    2: // Экипажи ← Новый блок
+      begin
+        if DataModule2.dsTaxis.State = dsBrowse then
+        begin
+          ID := DataModule2.FDQueryTaxis.FieldByName('ID').AsInteger;
+          FormEditTaxi := TFormEditTaxi.Create(Self);
+          try
+            FormEditTaxi.InitForEdit(DataModule2.FDQueryTaxis, ID);
+            if FormEditTaxi.ShowModal = mrOk then
+            begin
+              DataModule2.FDQueryTaxis.Edit;
+              DataModule2.FDQueryTaxis.FieldByName('IsActive').AsBoolean := FormEditTaxi.chkIsActive.Checked;
+              DataModule2.FDQueryTaxis.FieldByName('StartDate').AsDateTime := FormEditTaxi.dtpStartDate.Date;
+              DataModule2.FDQueryTaxis.Post;
+              DataModule2.FDQueryTaxis.Refresh;
+            end;
+          finally
+            FormEditTaxi.Free;
+          end;
+        end;
+      end;
+  end;
+end;
+
+procedure AutoFitGridColumns(Grid: TDBGrid);
+var
+  i, j, MaxWidth, CellWidth: Integer;
+  Bookmark: TBookmark;
+begin
+  for i := 0 to Grid.Columns.Count - 1 do
+  begin
+    // Минимальная ширина - заголовок колонки
+    MaxWidth := Grid.Canvas.TextWidth(Grid.Columns[i].Title.Caption) + 20;
+
+    // Проверяем первые 10 строк для оценки ширины
+    if Grid.DataSource.DataSet.RecordCount > 0 then
+    begin
+      Bookmark := Grid.DataSource.DataSet.GetBookmark;
+      Grid.DataSource.DataSet.First;
+
+      for j := 0 to Min(9, Grid.DataSource.DataSet.RecordCount - 1) do
+      begin
+        CellWidth := Grid.Canvas.TextWidth(Grid.Columns[i].Field.AsString) + 20;
+        if CellWidth > MaxWidth then
+          MaxWidth := CellWidth;
+        Grid.DataSource.DataSet.Next;
+      end;
+
+      Grid.DataSource.DataSet.GotoBookmark(Bookmark);
+      Grid.DataSource.DataSet.FreeBookmark(Bookmark);
+    end;
+
+    // Ограничиваем мин/макс шириной
+    if MaxWidth < 50 then MaxWidth := 50;
+    if MaxWidth > 300 then MaxWidth := 300;
+
+    Grid.Columns[i].Width := MaxWidth;
+  end;
+end;
+
+procedure TForm1.btnUpdateClick(Sender: TObject);
+begin
+  DataModule2.LoadData;
+  AutoFitGridColumns(DBGridCars);
+  AutoFitGridColumns(DBGridDrivers);
+  AutoFitGridColumns(DBGridTaxis);
+end;
+
+procedure TForm1.FormCreate(Sender: TObject);
+begin
+  DataModule2.InitializeDatabase;
+  DataModule2.LoadData;
+end;
+
+procedure TForm1.FormShow(Sender: TObject);
+begin
+  AutoFitGridColumns(DBGridCars);
+  AutoFitGridColumns(DBGridDrivers);
+  AutoFitGridColumns(DBGridTaxis);
+end;
+
+end.

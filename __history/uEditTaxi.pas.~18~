@@ -1,0 +1,87 @@
+unit uEditTaxi;
+
+interface
+
+uses
+  Winapi.Windows, Winapi.Messages, System.SysUtils, System.Variants,
+  System.Classes, Vcl.Graphics,
+  Vcl.Controls, Vcl.Forms, Vcl.Dialogs, Vcl.DBCtrls, Vcl.ComCtrls,
+  Vcl.StdCtrls, Data.DB, FireDAC.Comp.Client, uDataModule;
+
+type
+  TFormEditTaxi = class(TForm)
+    lcmbCar: TDBLookupComboBox;
+    lcmbDriver: TDBLookupComboBox;
+    chkIsActive: TCheckBox;
+    dtpStartDate: TDateTimePicker;
+    btnOk: TButton;
+    btnCancel: TButton;
+    Label1: TLabel;
+    Label2: TLabel;
+    Label3: TLabel;
+    procedure btnOkClick(Sender: TObject);
+    procedure FormShow(Sender: TObject);
+  private
+    FQuery: TFDQuery;
+    FIsEdit: Boolean;
+  public
+    procedure InitForAdd(Query: TFDQuery);
+    procedure InitForEdit(Query: TFDQuery; ID: Integer);
+  end;
+
+var
+  FormEditTaxi: TFormEditTaxi;
+
+implementation
+
+{$R *.dfm}
+
+procedure TFormEditTaxi.InitForAdd(Query: TFDQuery);
+begin
+  FQuery := Query;
+  FIsEdit := False;
+  Caption := 'Добавление экипажа';
+  chkIsActive.Checked := True;
+  dtpStartDate.Date := Date;
+
+  // Настройка ComboBox
+  lcmbCar.ListSource := DataModule2.dsCars;
+  lcmbDriver.ListSource := DataModule2.dsDrivers;
+end;
+
+procedure TFormEditTaxi.InitForEdit(Query: TFDQuery; ID: Integer);
+begin
+  FQuery := Query;
+  FIsEdit := True;
+  Caption := 'Редактирование экипажа';
+  if Query.Locate('ID', ID, []) then
+  begin
+    chkIsActive.Checked := Query.FieldByName('IsActive').AsBoolean;
+    dtpStartDate.Date := Query.FieldByName('StartDate').AsDateTime;
+  end;
+end;
+
+procedure TFormEditTaxi.FormShow(Sender: TObject);
+begin
+  lcmbCar.SetFocus;
+end;
+
+procedure TFormEditTaxi.btnOkClick(Sender: TObject);
+begin
+  // Проверка на NULL перед конвертацией
+  if VarIsNull(lcmbCar.KeyValue) then
+  begin
+    ShowMessage('Выберите машину из списка!');
+    lcmbCar.SetFocus;
+    Exit;
+  end;
+  if VarIsNull(lcmbDriver.KeyValue) then
+  begin
+    ShowMessage('Выберите водителя из списка!');
+    lcmbDriver.SetFocus;
+    Exit;
+  end;
+  ModalResult := mrOk;
+end;
+
+end.

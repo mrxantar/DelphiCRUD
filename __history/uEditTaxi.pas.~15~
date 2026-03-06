@@ -1,0 +1,110 @@
+unit uEditTaxi;
+
+interface
+
+uses
+  Winapi.Windows, Winapi.Messages, System.SysUtils, System.Variants,
+  System.Classes, Vcl.Graphics,
+  Vcl.Controls, Vcl.Forms, Vcl.Dialogs, Vcl.DBCtrls, Vcl.ComCtrls, uDataModule,
+  Vcl.StdCtrls, Data.DB, FireDAC.Comp.Client;
+
+type
+  TFormEditTaxi = class(TForm)
+    lcmbCar: TDBLookupComboBox;
+    lcmbDriver: TDBLookupComboBox;
+    chkIsActive: TCheckBox;
+    dtpStartDate: TDateTimePicker;
+    btnOk: TButton;
+    btnCancel: TButton;
+    Label1: TLabel;
+    Label2: TLabel;
+    Label3: TLabel;
+    procedure btnOkClick(Sender: TObject);
+    procedure FormShow(Sender: TObject);
+  private
+    FQuery: TFDQuery;
+    FIsEdit: Boolean;
+  public
+    procedure InitForAdd(Query: TFDQuery);
+    procedure InitForEdit(Query: TFDQuery; ID: Integer);
+  end;
+
+var
+  FormEditTaxi: TFormEditTaxi;
+
+implementation
+
+{$R *.dfm}
+
+procedure TFormEditTaxi.InitForAdd(Query: TFDQuery);
+begin
+  FQuery := Query;
+  FIsEdit := False;
+  Caption := 'Добавление экипажа';
+
+  chkIsActive.Checked := True;
+  dtpStartDate.Date := Date;
+
+  if DataModule2.FDQueryCars.RecordCount = 0 then
+  begin
+    ShowMessage('Сначала добавьте машины!');
+    ModalResult := mrCancel;
+    Exit;
+  end;
+
+  if DataModule2.FDQueryDrivers.RecordCount = 0 then
+  begin
+    ShowMessage('Сначала добавьте водителей!');
+    ModalResult := mrCancel;
+    Exit;
+  end;
+
+  lcmbCar.ListSource := DataModule2.dsCars;
+  lcmbDriver.ListSource := DataModule2.dsDrivers;
+end;
+
+procedure TFormEditTaxi.InitForEdit(Query: TFDQuery; ID: Integer);
+begin
+  FQuery := Query;
+  FIsEdit := True;
+  Caption := 'Редактирование экипажа';
+
+  Query.Locate('ID', ID, []);
+
+  chkIsActive.Checked := Query.FieldByName('IsActive').AsBoolean;
+  dtpStartDate.Date := Query.FieldByName('StartDate').AsDateTime;
+end;
+
+
+
+procedure TFormEditTaxi.FormShow(Sender: TObject);
+begin
+  lcmbCar.SetFocus;
+end;
+
+procedure TFormEditTaxi.btnOkClick(Sender: TObject);
+begin
+  if VarIsNull(lcmbCar.KeyValue) then
+  begin
+    ShowMessage('Выберите машину из списка!');
+    lcmbCar.SetFocus;
+    Exit;
+  end;
+
+  if VarIsNull(lcmbDriver.KeyValue) then
+  begin
+    ShowMessage('Выберите водителя из списка!');
+    lcmbDriver.SetFocus;
+    Exit;
+  end;
+
+  if (lcmbCar.KeyValue = 0) or (lcmbDriver.KeyValue = 0) then
+  begin
+    ShowMessage('Некорректный выбор!');
+    Exit;
+  end;
+
+  ModalResult := mrOk;
+end;
+
+end.

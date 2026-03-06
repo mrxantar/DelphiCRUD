@@ -1,0 +1,37 @@
+object DataModule2: TDataModule2
+  Height = 480
+  Width = 640
+  object FDPhysSQLiteDriverLink1: TFDPhysSQLiteDriverLink
+    Left = 152
+  end
+  object FDConnection1: TFDConnection
+    Left = 32
+  end
+  object FDQueryCars: TFDQuery
+    Connection = FDConnection1
+    Left = 32
+    Top = 56
+  end
+  object FDQueryDrivers: TFDQuery
+    Connection = FDConnection1
+    Left = 120
+    Top = 56
+  end
+  object FDQueryCrews: TFDQuery
+    Connection = FDConnection1
+    Left = 216
+    Top = 56
+  end
+  object dsCars: TDataSource
+    Left = 32
+    Top = 112
+  end
+  object dsDrivers: TDataSource
+    Left = 120
+    Top = 112
+  end
+  object dsCrews: TDataSource
+    Left = 216
+    Top = 112
+  end
+end

@@ -1,0 +1,65 @@
+﻿unit uCleanupThread;
+
+interface
+
+uses
+  System.Classes, FireDAC.Comp.Client, System.SyncObjs;
+
+type
+  TCleanupThread = class(TThread)
+  private
+    FConnection: TFDConnection;
+    FInterval: Integer;
+    FOnCleanup: TNotifyEvent;
+    procedure DoCleanup;
+  protected
+    procedure Execute; override;
+  public
+    constructor Create(AConnection: TFDConnection; AInterval: Integer);
+    destructor Destroy; override;
+    property OnCleanup: TNotifyEvent read FOnCleanup write FOnCleanup;
+  end;
+
+implementation
+
+constructor TCleanupThread.Create(AConnection: TFDConnection; AInterval: Integer);
+begin
+  inherited Create(True);
+  FreeOnTerminate := True;
+  FConnection := AConnection;
+  FInterval := AInterval;
+  FOnCleanup := nil;
+end;
+
+destructor TCleanupThread.Destroy;
+begin
+  inherited Destroy;
+end;
+
+procedure TCleanupThread.DoCleanup;
+begin
+  if Assigned(FOnCleanup) then
+    FOnCleanup(Self);
+end;
+
+procedure TCleanupThread.Execute;
+begin
+  while not Terminated do
+  begin
+    Sleep(FInterval);
+
+    if Terminated then
+      Exit;
+
+    try
+      FConnection.ExecSQL('DELETE FROM Taxis WHERE IsActive = 0');
+
+      if Assigned(FOnCleanup) then
+        Synchronize(DoCleanup);
+
+    except
+    end;
+  end;
+end;
+
+end.

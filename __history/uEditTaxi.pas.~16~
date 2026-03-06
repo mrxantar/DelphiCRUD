@@ -1,0 +1,93 @@
+unit uEditTaxi;
+
+interface
+
+uses
+  Winapi.Windows, Winapi.Messages, System.SysUtils, System.Variants,
+  System.Classes, Vcl.Graphics,
+  Vcl.Controls, Vcl.Forms, Vcl.Dialogs, Vcl.DBCtrls, Vcl.ComCtrls,
+  Vcl.StdCtrls, Data.DB, FireDAC.Comp.Client;
+
+type
+  TFormEditTaxi = class(TForm)
+    lcmbCar: TDBLookupComboBox;
+    lcmbDriver: TDBLookupComboBox;
+    chkIsActive: TCheckBox;
+    dtpStartDate: TDateTimePicker;
+    btnOk: TButton;
+    btnCancel: TButton;
+    Label1: TLabel;
+    Label2: TLabel;
+    Label3: TLabel;
+    procedure btnOkClick(Sender: TObject);
+    procedure FormShow(Sender: TObject);
+  private
+    FQuery: TFDQuery;
+    FIsEdit: Boolean;
+  public
+    procedure InitForAdd(Query: TFDQuery);
+    procedure InitForEdit(Query: TFDQuery; ID: Integer);
+  end;
+
+var
+  FormEditTaxi: TFormEditTaxi;
+
+implementation
+
+{$R *.dfm}
+
+uses
+  uDataModule;
+
+procedure TFormEditTaxi.InitForAdd(Query: TFDQuery);
+begin
+  FQuery := Query;
+  FIsEdit := False;
+  Caption := 'Добавление экипажа';
+  chkIsActive.Checked := True;
+  dtpStartDate.Date := Date;
+
+  // Настройка списков (проверка на пустоту теперь в DataModule)
+  lcmbCar.ListSource := DataModule2.dsCars;
+  lcmbDriver.ListSource := DataModule2.dsDrivers;
+  // Убедитесь, что в DFM у ComboBox указаны KeyField и ListField
+  // Например: KeyField='ID', ListField='Number' для машин
+end;
+
+procedure TFormEditTaxi.InitForEdit(Query: TFDQuery; ID: Integer);
+begin
+  FQuery := Query;
+  FIsEdit := True;
+  Caption := 'Редактирование экипажа';
+  if Query.Locate('ID', ID, []) then
+  begin
+    chkIsActive.Checked := Query.FieldByName('IsActive').AsBoolean;
+    dtpStartDate.Date := Query.FieldByName('StartDate').AsDateTime;
+    // Для редактирования нужно установить KeyValue, чтобы ComboBox показал текущее значение
+    // Это зависит от настройки DFM, обычно работает автоматически при связке DataSource
+  end;
+end;
+
+procedure TFormEditTaxi.FormShow(Sender: TObject);
+begin
+  lcmbCar.SetFocus;
+end;
+
+procedure TFormEditTaxi.btnOkClick(Sender: TObject);
+begin
+  if VarIsNull(lcmbCar.KeyValue) then
+  begin
+    ShowMessage('Выберите машину из списка!');
+    lcmbCar.SetFocus;
+    Exit;
+  end;
+  if VarIsNull(lcmbDriver.KeyValue) then
+  begin
+    ShowMessage('Выберите водителя из списка!');
+    lcmbDriver.SetFocus;
+    Exit;
+  end;
+  ModalResult := mrOk;
+end;
+
+end.

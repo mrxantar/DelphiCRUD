@@ -1,0 +1,23 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<BorlandProject>
+	<Transactions>
+    <Transaction>1899.12.30 00:00:00.000.404,=D:\Delphi\Unit2.pas</Transaction>
+    <Transaction>1899.12.30 00:00:00.000.085,D:\Delphi\Unit1.dfm=D:\Delphi\uMainForm.dfm</Transaction>
+    <Transaction>1899.12.30 00:00:00.000.234,=D:\Delphi\Unit1.pas</Transaction>
+    <Transaction>1899.12.30 00:00:00.000.076,=D:\Delphi\Unit1.pas</Transaction>
+    <Transaction>1899.12.30 00:00:00.000.443,=D:\Delphi\Unit2.pas</Transaction>
+    <Transaction>1899.12.30 00:00:00.000.063,D:\Delphi\Unit2.pas=D:\Delphi\uEditTaxi.pas</Transaction>
+    <Transaction>1899.12.30 00:00:00.000.523,D:\Delphi\Unit2.pas=D:\Delphi\uDataModule.pas</Transaction>
+    <Transaction>1899.12.30 00:00:00.000.321,=D:\Delphi\Unit2.pas</Transaction>
+    <Transaction>1899.12.30 00:00:00.000.879,=D:\Delphi\Unit2.pas</Transaction>
+    <Transaction>1899.12.30 00:00:00.000.063,D:\Delphi\Unit2.dfm=D:\Delphi\uEditTaxi.dfm</Transaction>
+    <Transaction>1899.12.30 00:00:00.000.523,D:\Delphi\Unit2.dfm=D:\Delphi\uDataModule.dfm</Transaction>
+    <Transaction>1899.12.30 00:00:00.000.162,D:\Delphi\uEditDriver.dfm=D:\Delphi\Unit2.dfm</Transaction>
+    <Transaction>1899.12.30 00:00:00.000.592,D:\Delphi\uEditCar.pas=D:\Delphi\Unit2.pas</Transaction>
+    <Transaction>1899.12.30 00:00:00.000.592,D:\Delphi\uEditCar.dfm=D:\Delphi\Unit2.dfm</Transaction>
+    <Transaction>1899.12.30 00:00:00.000.085,D:\Delphi\Unit1.pas=D:\Delphi\uMainForm.pas</Transaction>
+    <Transaction>1899.12.30 00:00:00.000.543,D:\Delphi\Unit1.pas=D:\Delphi\uCleanupThread.pas</Transaction>
+    <Transaction>1899.12.30 00:00:00.000.162,D:\Delphi\uEditDriver.pas=D:\Delphi\Unit2.pas</Transaction>
+    <Transaction>1899.12.30 00:00:00.000.676,D:\Delphi\Project1.dproj=D:\Delphi\Project1.dproj</Transaction>
+  </Transactions>
+</BorlandProject>
